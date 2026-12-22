@@ -15,7 +15,7 @@ SWIFT_FORMAT := xcrun swift-format
 
 .DEFAULT_GOAL := help
 
-.PHONY: help format format-check test test-ios build-ios build-release check run after-merge clean
+.PHONY: help format format-check test test-ios build-ios build-release check run install-ios after-merge clean
 
 help: ## コマンド一覧を表示
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -44,6 +44,9 @@ check: format-check test build-ios build-release ## CI と同じ確認をまと�
 run: ## macOS でアプリを起動（Debug）
 	$(XCODEBUILD) build -destination 'platform=macOS'
 	open $(DERIVED_DATA)/Build/Products/Debug/SubscriptionManager.app
+
+install-ios: ## つながっている iPhone に Release 版を上書きで入れる（データは残す。端末指定: DEVICE=<UDID>）
+	DERIVED_DATA=$(DERIVED_DATA) DEVICE=$(DEVICE) scripts/install_ios.sh
 
 after-merge: ## PR のマージ後: main を最新にし、マージ済みのブランチを消す
 	scripts/after_merge.sh

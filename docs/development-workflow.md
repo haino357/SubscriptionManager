@@ -21,6 +21,15 @@
 
 `make` と打つと一覧が出る。CI も同じコマンドを使うので、`make check` が通れば CI も通る見込みになる。
 
+## iPhone に入れる（`make install-ios`）
+
+つながっている iPhone に、Release 版を上書きで入れる。手順は `scripts/install_ios.sh` にだけ書く。
+
+- つながっている iPhone が1台なら自動で選ぶ（2台以上なら `DEVICE=<UDID>`）
+- `devicectl` で上書きするので、登録した契約は残る。入れる前と後で保存先のファイルを比べ、変わっていたら知らせる
+- 署名は開発チームを使った自動署名。別の Apple アカウントで入れるときは、`project.pbxproj` の `DEVELOPMENT_TEAM` と Bundle ID を変える
+- macOS のビルドは開発チームを使わず、手元だけで動く署名のまま（CI には証明書がないため）
+
 ## マージ後の作業（`make after-merge`）
 
 `main` を最新にし、マージ済みのローカルブランチを消す。Claude Code からは `/after-merge` で実行できる。手順は `scripts/after_merge.sh` にだけ書く。コミットしていない変更があるとき、今のブランチの PR がマージされていないときは、何もせずに止まる。
@@ -40,5 +49,4 @@
 | 仕組み | 理由 |
 |---|---|
 | 開発用と本番のアプリの分離 | 普段使いを始め、試しのビルドとデータを分けたくなったら入れる |
-| iPhone に入れるコマンド（`make install-ios`） | 署名に使う開発チームが未設定のため |
 | GitHub Pages（紹介・プライバシーポリシーなど） | ストアに出すと決めてから作る |

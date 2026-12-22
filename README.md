@@ -35,6 +35,7 @@
 | `make run` | macOS でアプリを起動 |
 | `make test` | macOS でテスト |
 | `make test-ios` | iOS シミュレータでテスト |
+| `make install-ios` | つながっている iPhone に Release 版を入れる（データは残る） |
 | `make format` | コード整形 |
 | `make check` | CI と同じ確認をまとめて実行 |
 

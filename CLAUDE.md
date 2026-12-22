@@ -19,6 +19,7 @@ make format        # コード整形（CI で整形漏れがあると失敗）
 make test          # macOS でテスト（個別: TARGET=PaymentScheduleTests）
 make test-ios      # iOS シミュレータでテスト（CI では実行しない）
 make run           # macOS でアプリを起動
+make install-ios   # つながっている iPhone に Release 版を上書きで入れる（普段使いのデータが入っているので、明示されたときだけ使う）
 make after-merge   # PR のマージ後: main を最新に・マージ済みブランチ削除
 ```
 

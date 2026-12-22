@@ -55,17 +55,47 @@ struct PaymentScheduleTests {
         #expect(next(registered, .yearly, asOf: date(2027, 3, 1)) == date(2028, 2, 29))
     }
 
+    @Test func quarterlyMonthEndReturnsTo31AfterShortMonth() {
+        let registered = date(2026, 1, 31)
+        #expect(next(registered, .quarterly, asOf: date(2026, 2, 1)) == date(2026, 4, 30))
+        #expect(next(registered, .quarterly, asOf: date(2026, 4, 30)) == date(2026, 4, 30))
+        #expect(next(registered, .quarterly, asOf: date(2026, 5, 1)) == date(2026, 7, 31))
+        #expect(next(registered, .quarterly, asOf: date(2026, 11, 1)) == date(2027, 1, 31))
+    }
+
+    @Test func quarterlyUsesFebruary29InLeapYear() {
+        #expect(next(date(2026, 11, 30), .quarterly, asOf: date(2026, 12, 1)) == date(2027, 2, 28))
+        #expect(next(date(2027, 11, 30), .quarterly, asOf: date(2027, 12, 1)) == date(2028, 2, 29))
+        #expect(next(date(2027, 11, 30), .quarterly, asOf: date(2028, 3, 1)) == date(2028, 5, 30))
+    }
+
+    @Test func semiannualReturnsTo31AfterFebruary() {
+        let registered = date(2027, 8, 31)
+        #expect(next(registered, .semiannual, asOf: date(2027, 9, 1)) == date(2028, 2, 29))
+        #expect(next(registered, .semiannual, asOf: date(2028, 3, 1)) == date(2028, 8, 31))
+        #expect(next(registered, .semiannual, asOf: date(2028, 9, 1)) == date(2029, 2, 28))
+    }
+
+    @Test func weeklyKeepsWeekdayAcrossYears() {
+        let registered = date(2026, 12, 24)
+        #expect(next(registered, .weekly, asOf: date(2026, 12, 25)) == date(2026, 12, 31))
+        #expect(next(registered, .weekly, asOf: date(2026, 12, 31, hour: 23)) == date(2026, 12, 31))
+        #expect(next(registered, .weekly, asOf: date(2027, 1, 1)) == date(2027, 1, 7))
+        #expect(next(registered, .weekly, asOf: date(2028, 2, 29)) == date(2028, 3, 2))
+    }
+
     /// 1日ずつ調べて、登録日から数えた支払日のうち今日以降で最初のものと常に一致することを確かめる。
-    @Test(arguments: [28, 29, 30, 31])
-    func matchesBruteForce(day: Int) throws {
+    @Test(arguments: BillingCycle.allCases, [28, 29, 30, 31])
+    func matchesBruteForce(cycle: BillingCycle, day: Int) throws {
         let calendar = TestSupport.calendar
         let registered = date(2027, 12, day)
-        let candidates = try (0...40).map {
-            try #require(calendar.date(byAdding: .month, value: $0, to: registered))
+        let interval = cycle.interval
+        let candidates = try (0...150).map {
+            try #require(calendar.date(byAdding: interval.component, value: $0 * interval.count, to: registered))
         }
         for offset in 0..<1_000 {
             let today = try #require(calendar.date(byAdding: .day, value: offset, to: registered))
-            #expect(next(registered, .monthly, asOf: today) == candidates.first { $0 >= today })
+            #expect(next(registered, cycle, asOf: today) == candidates.first { $0 >= today })
         }
     }
 

@@ -24,10 +24,10 @@ enum PaymentSchedule {
         let today = calendar.startOfDay(for: today)
         guard start < today else { return start }
 
-        let component = cycle.calendarComponent
-        let elapsed = calendar.dateComponents([component], from: start, to: today)
-        var count = elapsed.value(for: component) ?? 0
-        while let date = calendar.date(byAdding: component, value: count, to: start) {
+        let interval = cycle.interval
+        let elapsed = calendar.dateComponents([interval.component], from: start, to: today)
+        var count = (elapsed.value(for: interval.component) ?? 0) / interval.count
+        while let date = calendar.date(byAdding: interval.component, value: count * interval.count, to: start) {
             if date >= today { return date }
             count += 1
         }

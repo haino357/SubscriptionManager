@@ -31,6 +31,27 @@
 - **Issue・PR のテンプレート**: 空の Issue は作れないようにし、バグ報告・機能リクエストの型を使う
 - **CODEOWNERS**: PR のレビュアーを自動で付ける
 
+## Issue とプロジェクトの運用
+
+Issue は、プロジェクト「[subscription manager project](https://github.com/users/haino357/projects/5)」（非公開）で管理する。項目・表示・自動化は、book_manager のプロジェクトを複製してそろえた。
+
+- **Status**: Backlog → Ready → In progress → In review → Done。追加すると Backlog、Issue を閉じると Done になる
+- **Priority**（重要さ）: P0 = すぐに直す不具合・データが消えるおそれ / P1 = 使う人がよく困るもの・次のリリースに要るもの / P2 = あると良いもの
+- **Size**（手間）: XS = 1か所の小さな直し / S = 1機能の中の直し / M = 複数のファイルやモデルの変更 / L = 複数の画面・新しい仕組み / XL = 段階に分けるべき大きさ
+- **期限のラベル**: いつまでに手を付けるかで選ぶ。Priority の P1・P2 とは別のもの
+
+  | ラベル | 期限 |
+  |---|---|
+  | `priority:P1` | 本日中 |
+  | `priority:P2` | 3日以内 |
+  | `priority:P3` | 1週間以内 |
+  | `priority:P4` | 2週間以内 |
+  | `priority:P5` | 1ヶ月以内 |
+  | `priority:long-term` | 期限なし |
+
+- **Issue の本文**は「概要」「背景」「やること（チェックリスト）」「検討したが入れないもの」「関連Issue」の形にそろえ、判断の理由を後から追えるようにする
+- **PR を作ったら**、閉じる Issue を「In review」にする
+
 ## AI 向けのルール
 
 規約は `CLAUDE.md` にだけ書く。`.github/copilot-instructions.md` は、それを読むよう案内するだけにする（2か所に書くとずれていくため）。

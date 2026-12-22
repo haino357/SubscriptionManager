@@ -1,0 +1,53 @@
+import Foundation
+
+extension Calendar {
+    /// 支払日の計算に使う暦。端末の暦の設定（和暦など）に左右されないよう、西暦に固定する。
+    static var billing: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+}
+
+enum PaymentSchedule {
+    /// `today` 以降で最初の支払日を返す。支払日の当日は、その日を返す。
+    ///
+    /// 前回の支払日ではなく、常に登録した日から数える。
+    /// 1月31日の月額契約は2月28日の次が3月31日になり、28日にずれたままにならない。
+    static func nextPaymentDate(
+        registered: Date,
+        cycle: BillingCycle,
+        asOf today: Date,
+        calendar: Calendar = .billing
+    ) -> Date {
+        let start = calendar.startOfDay(for: registered)
+        let today = calendar.startOfDay(for: today)
+        guard start < today else { return start }
+
+        let component = cycle.calendarComponent
+        let elapsed = calendar.dateComponents([component], from: start, to: today)
+        var count = elapsed.value(for: component) ?? 0
+        while let date = calendar.date(byAdding: component, value: count, to: start) {
+            if date >= today { return date }
+            count += 1
+        }
+        return start
+    }
+
+    /// 次回支払日が近い順。同じ日なら名前順、名前も同じなら登録順。
+    static func sorted(
+        _ subscriptions: [Subscription],
+        asOf today: Date,
+        calendar: Calendar = .billing
+    ) -> [Subscription] {
+        subscriptions
+            .map { (subscription: $0, date: $0.nextPaymentDate(asOf: today, calendar: calendar)) }
+            .sorted { lhs, rhs in
+                if lhs.date != rhs.date { return lhs.date < rhs.date }
+                let order = lhs.subscription.name.localizedStandardCompare(rhs.subscription.name)
+                if order != .orderedSame { return order == .orderedAscending }
+                return lhs.subscription.createdAt < rhs.subscription.createdAt
+            }
+            .map(\.subscription)
+    }
+}

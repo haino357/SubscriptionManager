@@ -11,7 +11,7 @@
 | --- | --- |
 | 対象 | iOS 17 以降 / macOS 14 以降（1つのターゲットで両対応） |
 | UI | SwiftUI |
-| 保存 | SwiftData（これから追加） |
+| 保存 | SwiftData（端末内のみ） |
 | 同期 | iCloud（CloudKit）。ローカル保存で動いてから追加を判断 |
 | Bundle ID | `io.github.haino357.subscriptionmanager` |
 | 開発環境 | Xcode 27 |

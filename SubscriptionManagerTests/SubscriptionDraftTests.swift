@@ -1,0 +1,92 @@
+import Foundation
+import Testing
+@testable import SubscriptionManager
+
+struct SubscriptionDraftTests {
+    private let calendar = TestSupport.calendar
+    private let locale = TestSupport.locale
+
+    private func draft(name: String = "サンプル", amount: String = "980") -> SubscriptionDraft {
+        var draft = SubscriptionDraft(today: TestSupport.date(2026, 1, 1))
+        draft.name = name
+        draft.amountText = amount
+        return draft
+    }
+
+    @Test(arguments: ["", "  ", "　", "\n"])
+    func emptyNameCannotBeSaved(name: String) {
+        #expect(!draft(name: name).canSave(locale: locale))
+        #expect(draft(name: name).makeSubscription(calendar: calendar, locale: locale) == nil)
+    }
+
+    @Test(arguments: ["", "-1", "-0.01", "abc", "12abc", "1,2", "1.2.3", "¥980"])
+    func invalidAmountCannotBeSaved(amount: String) {
+        #expect(!draft(amount: amount).canSave(locale: locale))
+    }
+
+    @Test(arguments: [("0", "0"), ("980", "980"), ("9.99", "9.99"), ("1,480", "1480"), ("１２８０", "1280"), (" 500 ", "500")])
+    func validAmountIsParsed(text: String, expected: String) {
+        #expect(draft(amount: text).validAmount(locale: locale) == Decimal(string: expected))
+    }
+
+    /// 小数点が「,」の地域で「9.99」を 999 と読まない。
+    @Test func respectsDecimalSeparatorOfLocale() {
+        let german = Locale(identifier: "de_DE")
+        #expect(AmountFormat.parse("9,99", locale: german) == Decimal(string: "9.99"))
+        #expect(AmountFormat.parse("9.99", locale: german) == nil)
+        #expect(AmountFormat.inputText(Decimal(string: "9.99")!, locale: german) == "9,99")
+    }
+
+    @Test func createsSubscriptionFromInput() throws {
+        var draft = draft(name: " 動画 ", amount: "9.99")
+        draft.currencyCode = "USD"
+        draft.billingCycle = .yearly
+        draft.paymentDate = TestSupport.date(2026, 4, 5, hour: 15)
+
+        let subscription = try #require(draft.makeSubscription(calendar: calendar, locale: locale))
+        #expect(subscription.name == "動画")
+        #expect(subscription.amount == Decimal(string: "9.99"))
+        #expect(subscription.currencyCode == "USD")
+        #expect(subscription.billingCycle == .yearly)
+        #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 4, 5))
+    }
+
+    /// 2月に名前だけ直しても、31日払いの契約が28日払いに変わらない。
+    @Test func editingOtherFieldsKeepsMonthEnd() {
+        let subscription = TestSupport.subscription(date: TestSupport.date(2026, 1, 31))
+        let february = TestSupport.date(2026, 2, 10)
+        var draft = SubscriptionDraft(subscription, today: february, calendar: calendar, locale: locale)
+        #expect(draft.paymentDate == TestSupport.date(2026, 2, 28))
+
+        draft.name = "新しい名前"
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.name == "新しい名前")
+        #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 1, 31))
+    }
+
+    @Test func editingDateOrCycleUsesDisplayedDate() {
+        let february = TestSupport.date(2026, 2, 10)
+
+        let dateChanged = TestSupport.subscription(date: TestSupport.date(2026, 1, 31))
+        var draft = SubscriptionDraft(dateChanged, today: february, calendar: calendar, locale: locale)
+        draft.paymentDate = TestSupport.date(2026, 2, 15, hour: 9)
+        draft.apply(to: dateChanged, calendar: calendar, locale: locale)
+        #expect(dateChanged.registeredPaymentDate == TestSupport.date(2026, 2, 15))
+
+        let cycleChanged = TestSupport.subscription(date: TestSupport.date(2026, 1, 31))
+        draft = SubscriptionDraft(cycleChanged, today: february, calendar: calendar, locale: locale)
+        draft.billingCycle = .yearly
+        draft.apply(to: cycleChanged, calendar: calendar, locale: locale)
+        #expect(cycleChanged.nextPaymentDate(asOf: february, calendar: calendar) == TestSupport.date(2026, 2, 28))
+    }
+
+    @Test func invalidEditChangesNothing() {
+        let subscription = TestSupport.subscription("元の名前", amount: 500)
+        var draft = SubscriptionDraft(subscription, today: .now, calendar: calendar, locale: locale)
+        draft.name = "変更後"
+        draft.amountText = "-1"
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.name == "元の名前")
+        #expect(subscription.amount == 500)
+    }
+}

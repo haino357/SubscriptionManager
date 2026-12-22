@@ -61,9 +61,10 @@ struct SubscriptionDraft {
         subscription.billingCycle = billingCycle
 
         // 名前や金額だけの編集で起点を2月28日などに置き換えると、31日払いに戻れなくなる。
-        let isScheduleUnchanged = initialSchedule.map {
-            $0.cycle == billingCycle && calendar.isDate($0.date, inSameDayAs: paymentDate)
-        } ?? false
+        let isScheduleUnchanged =
+            initialSchedule.map {
+                $0.cycle == billingCycle && calendar.isDate($0.date, inSameDayAs: paymentDate)
+            } ?? false
         if !isScheduleUnchanged {
             subscription.registeredPaymentDate = calendar.startOfDay(for: paymentDate)
         }

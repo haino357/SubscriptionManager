@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SubscriptionManager
 
 struct CostSummaryTests {
@@ -16,10 +17,11 @@ struct CostSummaryTests {
             TestSupport.subscription(amount: 2_480),
             TestSupport.subscription(amount: 12_000, cycle: .yearly),
         ])
-        #expect(totals == [
-            CurrencyTotal(currencyCode: "JPY", yearly: 41_760),
-            CurrencyTotal(currencyCode: "USD", yearly: 240),
-        ])
+        #expect(
+            totals == [
+                CurrencyTotal(currencyCode: "JPY", yearly: 41_760),
+                CurrencyTotal(currencyCode: "USD", yearly: 240),
+            ])
         #expect(totals.map(\.monthly) == [3_480, 20])
     }
 

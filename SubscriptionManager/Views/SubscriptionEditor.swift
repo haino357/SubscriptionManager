@@ -24,7 +24,7 @@ struct SubscriptionEditor: View {
                     TextField("サービス名", text: $draft.name)
                     TextField("金額", text: $draft.amountText)
                         #if os(iOS)
-                        .keyboardType(.decimalPad)
+                    .keyboardType(.decimalPad)
                         #endif
                     Picker("通貨", selection: $draft.currencyCode) {
                         ForEach(Currency.allCases) { currency in

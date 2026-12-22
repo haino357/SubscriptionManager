@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import SubscriptionManager
 
 struct SubscriptionDraftTests {
@@ -24,7 +25,9 @@ struct SubscriptionDraftTests {
         #expect(!draft(amount: amount).canSave(locale: locale))
     }
 
-    @Test(arguments: [("0", "0"), ("980", "980"), ("9.99", "9.99"), ("1,480", "1480"), ("１２８０", "1280"), (" 500 ", "500")])
+    @Test(arguments: [
+        ("0", "0"), ("980", "980"), ("9.99", "9.99"), ("1,480", "1480"), ("１２８０", "1280"), (" 500 ", "500"),
+    ])
     func validAmountIsParsed(text: String, expected: String) {
         #expect(draft(amount: text).validAmount(locale: locale) == Decimal(string: expected))
     }

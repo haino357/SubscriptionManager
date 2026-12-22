@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 同じブランチに続けて push したら、古い実行は止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Xcode のバージョンは .xcode-version を正とし、ローカルと CI でそろえる
+      # （整形ツールの swift-format も Xcode 付属のものを使うため）
+      - name: Select Xcode from .xcode-version
+        run: |
+          app="/Applications/Xcode_$(cat .xcode-version).app"
+          if [ ! -d "$app" ]; then
+            echo "::error file=.xcode-version::$app がありません"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Check formatting
+        run: make format-check
+
+      - name: Run tests (macOS)
+        run: make test
+
+      # シミュレータは起動せず、ビルドが通ることだけを確かめる。
+      # 公開リポジトリの xcode-27 では、起動したシミュレータが重いまま戻らず、テストが止まることがあるため
+      # https://github.com/actions/runner-images/issues/15553
+      - name: Build (iOS)
+        run: make build-ios
+
+      # Debug でだけ通るコード（プレビュー用のデータなど）を見つける
+      - name: Build (macOS, Release)
+        run: make build-release

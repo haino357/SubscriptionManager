@@ -34,7 +34,8 @@ enum AmountFormat {
         let pattern = "^-?([0-9]+|[0-9]{1,3}(\(comma)[0-9]{3})+)(\(point)[0-9]+)?$"
         guard trimmed.range(of: pattern, options: .regularExpression) != nil else { return nil }
 
-        let plain = trimmed
+        let plain =
+            trimmed
             .replacingOccurrences(of: groupingSeparator, with: "")
             .replacingOccurrences(of: decimalSeparator, with: ".")
         return Decimal(string: plain, locale: Locale(identifier: "en_US_POSIX"))

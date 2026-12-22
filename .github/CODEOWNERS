@@ -1,0 +1,4 @@
+# PR が作成されたときに、自動でレビュアーをアサインする
+# 詳細: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+* @haino357

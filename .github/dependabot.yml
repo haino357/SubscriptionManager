@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # GitHub Actions の更新（Swift の外部パッケージは使っていない。足したら "swift" も加える）
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

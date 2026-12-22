@@ -13,16 +13,24 @@ struct CurrencyTotal: Equatable, Identifiable {
 
 enum CostSummary {
     static func monthlyAmount(_ amount: Decimal, cycle: BillingCycle) -> Decimal {
-        switch cycle {
-        case .monthly: amount
-        case .yearly: amount / 12
-        }
+        yearlyAmount(amount, cycle: cycle) / 12
     }
 
     static func yearlyAmount(_ amount: Decimal, cycle: BillingCycle) -> Decimal {
+        amount * paymentsPerYear(cycle)
+    }
+
+    /// 1年に支払う回数。
+    ///
+    /// 週ごとは52回とする。実際は1年が52週と1〜2日なので53回払う年もあるが、
+    /// 差は1年で1回分までで、年によって合計が変わらず、「週の金額 × 52」と手元で確かめられる。
+    private static func paymentsPerYear(_ cycle: BillingCycle) -> Decimal {
         switch cycle {
-        case .monthly: amount * 12
-        case .yearly: amount
+        case .weekly: 52
+        case .monthly: 12
+        case .quarterly: 4
+        case .semiannual: 2
+        case .yearly: 1
         }
     }
 

@@ -5,6 +5,13 @@ import Testing
 @testable import SubscriptionManager
 
 struct PersistenceTests {
+    /// 保存済みの契約が別の周期として読まれないよう、保存する文字列を固定する。
+    @Test func storedCycleValuesAreFixed() {
+        #expect(
+            BillingCycle.allCases.map(\.rawValue) == ["weekly", "monthly", "quarterly", "semiannual", "yearly"]
+        )
+    }
+
     /// ファイルに保存し、保存先を開き直しても値が残ることを確かめる。
     @Test func valuesSurviveReopeningStore() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

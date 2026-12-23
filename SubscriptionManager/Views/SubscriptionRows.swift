@@ -26,6 +26,15 @@ struct SubscriptionRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(subscription.name)
+                if let remainingDays = subscription.trialRemainingDays(asOf: today) {
+                    // Label を使うと、行の区切り線が文字の位置に合わせてずれる。
+                    HStack(spacing: 4) {
+                        Image(systemName: "gift")
+                            .accessibilityHidden(true)
+                        Text(TrialPeriod.statusText(remainingDays: remainingDays))
+                    }
+                    .font(.subheadline.weight(.semibold))
+                }
                 Text(nextPaymentDate, format: .dateTime.year().month().day().weekday())
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

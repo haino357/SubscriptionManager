@@ -27,7 +27,8 @@ struct PersistenceTests {
                     amount: Decimal(string: "19.99")!,
                     currency: .usd,
                     cycle: .yearly,
-                    date: TestSupport.date(2026, 1, 31)
+                    date: TestSupport.date(2026, 1, 31),
+                    trialEndDate: TestSupport.date(2026, 1, 30)
                 )
             )
             try container.mainContext.save()
@@ -42,5 +43,6 @@ struct PersistenceTests {
         #expect(subscription.currencyCode == "USD")
         #expect(subscription.billingCycle == .yearly)
         #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 1, 31))
+        #expect(subscription.trialEndDate == TestSupport.date(2026, 1, 30))
     }
 }

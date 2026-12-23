@@ -22,6 +22,7 @@ enum TestSupport {
         currency: Currency = .jpy,
         cycle: BillingCycle = .monthly,
         date: Date = date(2026, 1, 1),
+        trialEndDate: Date? = nil,
         createdAt: Date = date(2026, 1, 1)
     ) -> Subscription {
         Subscription(
@@ -30,6 +31,7 @@ enum TestSupport {
             currencyCode: currency.code,
             billingCycle: cycle,
             registeredPaymentDate: date,
+            trialEndDate: trialEndDate,
             createdAt: createdAt
         )
     }

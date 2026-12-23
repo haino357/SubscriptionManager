@@ -92,4 +92,78 @@ struct SubscriptionDraftTests {
         #expect(subscription.name == "元の名前")
         #expect(subscription.amount == 500)
     }
+
+    // MARK: - 無料期間
+
+    @Test func newSubscriptionHasNoTrialByDefault() throws {
+        let subscription = try #require(draft().makeSubscription(calendar: calendar, locale: locale))
+        #expect(subscription.trialEndDate == nil)
+    }
+
+    /// 支払日は終了日の翌日になり、終了日を変えると一緒に動く。
+    @Test func paymentDateFollowsTrialEnd() throws {
+        var draft = draft()
+        draft.setTrial(true, calendar: calendar)
+        #expect(draft.trialEndDate == TestSupport.date(2026, 1, 31))
+        #expect(draft.paymentDate == TestSupport.date(2026, 2, 1))
+        draft.setTrialEndDate(TestSupport.date(2026, 1, 14, hour: 9), calendar: calendar)
+        #expect(draft.paymentDate == TestSupport.date(2026, 1, 15))
+
+        let subscription = try #require(draft.makeSubscription(calendar: calendar, locale: locale))
+        #expect(subscription.trialEndDate == TestSupport.date(2026, 1, 14))
+        #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 1, 15))
+    }
+
+    @Test func chosenPaymentDateIsKeptWhileAfterTrial() {
+        var draft = draft()
+        draft.setTrial(true, calendar: calendar)
+        draft.paymentDate = TestSupport.date(2026, 3, 1)
+        draft.setTrialEndDate(TestSupport.date(2026, 2, 10), calendar: calendar)
+        #expect(draft.paymentDate == TestSupport.date(2026, 3, 1))
+        draft.setTrialEndDate(TestSupport.date(2026, 3, 5), calendar: calendar)
+        #expect(draft.paymentDate == TestSupport.date(2026, 3, 6))
+    }
+
+    @Test func paymentBeforeTrialEndCannotBeSaved() {
+        var draft = draft()
+        draft.setTrial(true, calendar: calendar)
+        draft.setTrialEndDate(TestSupport.date(2026, 1, 14), calendar: calendar)
+        draft.paymentDate = TestSupport.date(2026, 1, 13, hour: 23)
+        #expect(!draft.canSave(calendar: calendar, locale: locale))
+        draft.paymentDate = TestSupport.date(2026, 1, 14)
+        #expect(draft.canSave(calendar: calendar, locale: locale))
+    }
+
+    @Test func trialSurvivesEditingOtherFields() {
+        let trialEnd = TestSupport.date(2026, 2, 10)
+        let subscription = TestSupport.subscription(date: TestSupport.date(2026, 2, 11), trialEndDate: trialEnd)
+        var draft = SubscriptionDraft(
+            subscription, today: TestSupport.date(2026, 2, 1), calendar: calendar, locale: locale)
+        #expect(draft.hasTrial)
+        #expect(draft.trialEndDate == trialEnd)
+        draft.name = "新しい名前"
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.trialEndDate == trialEnd)
+        #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 2, 11))
+
+        draft.setTrial(false, calendar: calendar)
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.trialEndDate == nil)
+        #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 2, 11))
+    }
+
+    /// 無料期間を間違えて入れてから取り消しても、31日払いが変わらない。
+    @Test func cancelingTrialRestoresPaymentDate() {
+        let subscription = TestSupport.subscription(date: TestSupport.date(2026, 1, 31))
+        var draft = SubscriptionDraft(
+            subscription, today: TestSupport.date(2026, 2, 10), calendar: calendar, locale: locale)
+        draft.setTrial(true, calendar: calendar)
+        #expect(draft.paymentDate == TestSupport.date(2026, 3, 10))
+        draft.setTrialEndDate(TestSupport.date(2026, 4, 1), calendar: calendar)
+        draft.setTrial(false, calendar: calendar)
+        #expect(draft.paymentDate == TestSupport.date(2026, 2, 28))
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 1, 31))
+        #expect(subscription.trialEndDate == nil)
+    }
 }

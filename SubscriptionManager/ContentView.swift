@@ -54,9 +54,15 @@ struct ContentView: View {
         } else {
             let sorted = PaymentSchedule.sorted(subscriptions, asOf: today)
             List {
-                Section("合計") {
-                    ForEach(CostSummary.totals(of: subscriptions)) { total in
+                Section {
+                    ForEach(CostSummary.totals(of: subscriptions, asOf: today)) { total in
                         CurrencyTotalRow(total: total)
+                    }
+                } header: {
+                    Text("合計")
+                } footer: {
+                    if subscriptions.contains(where: { $0.trialRemainingDays(asOf: today) != nil }) {
+                        Text("無料期間中の契約は、合計に含めていません。")
                     }
                 }
                 Section("次回支払日が近い順") {

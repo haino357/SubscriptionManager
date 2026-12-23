@@ -43,9 +43,28 @@ struct SubscriptionEditor: View {
                     }
                 }
                 Section {
+                    Toggle("無料期間", isOn: Binding(get: { draft.hasTrial }, set: { draft.setTrial($0) }))
+                    if draft.hasTrial {
+                        DatePicker(
+                            "無料期間の終了日",
+                            selection: Binding(get: { draft.trialEndDate }, set: { draft.setTrialEndDate($0) }),
+                            displayedComponents: .date
+                        )
+                    }
+                } footer: {
+                    if draft.hasTrial {
+                        Text("無料で使える最後の日を選んでください。次回支払日には、その翌日が入ります。")
+                    }
+                }
+                Section {
                     DatePicker("次回支払日", selection: $draft.paymentDate, displayedComponents: .date)
                 } footer: {
-                    Text("過ぎた日付は、請求周期に合わせて次の支払日に進めて表示します。")
+                    if draft.isPaymentBeforeTrialEnd() {
+                        Text("次回支払日は、無料期間の終了日以降にしてください。")
+                            .foregroundStyle(.red)
+                    } else {
+                        Text("過ぎた日付は、請求周期に合わせて次の支払日に進めて表示します。")
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -65,7 +84,7 @@ struct SubscriptionEditor: View {
         }
         .saveErrorAlert(message: $saveErrorMessage)
         #if os(macOS)
-        .frame(minWidth: 420, minHeight: 340)
+        .frame(minWidth: 420, minHeight: 440)
         #endif
     }
 

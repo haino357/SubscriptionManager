@@ -9,6 +9,7 @@ struct ContentView: View {
     /// 次回支払日の基準日。開いたまま日付が変わっても更新する。
     @State private var today = Date.now
     @State private var editorTarget: EditorTarget?
+    @State private var isShowingNotificationSettings = false
     @State private var saveErrorMessage: String?
 
     var body: some View {
@@ -22,10 +23,18 @@ struct ContentView: View {
                         }
                         .keyboardShortcut("n")
                     }
+                    ToolbarItem(placement: Self.settingsPlacement) {
+                        Button("通知の設定", systemImage: "bell") {
+                            isShowingNotificationSettings = true
+                        }
+                    }
                 }
         }
         .sheet(item: $editorTarget) { target in
             SubscriptionEditor(subscription: target.subscription, today: today)
+        }
+        .sheet(isPresented: $isShowingNotificationSettings) {
+            NotificationSettingsView()
         }
         .saveErrorAlert(message: $saveErrorMessage)
         .onChange(of: scenePhase) { _, phase in
@@ -38,6 +47,14 @@ struct ContentView: View {
         }
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 360)
+        #endif
+    }
+
+    private static var settingsPlacement: ToolbarItemPlacement {
+        #if os(iOS)
+        .topBarLeading
+        #else
+        .automatic
         #endif
     }
 

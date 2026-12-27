@@ -31,7 +31,8 @@ make after-merge   # PR のマージ後: main を最新に・マージ済みブ�
 SubscriptionManager/
 ├── Models/            → SwiftData のモデルと、請求周期・通貨
 ├── Logic/             → 計算・表示の書式・入力の検証（画面に依存しない）
-├── Views/             → 一覧の行、登録・編集フォーム、プレビュー用データ
+├── Notifications/     → 通知の設定・許可・OS への予約（何をいつ知らせるかは Logic/NotificationPlan）
+├── Views/             → 一覧の行、登録・編集フォーム、通知の設定画面、プレビュー用データ
 ├── ContentView.swift  → 一覧画面
 └── SubscriptionManagerApp.swift
 ```

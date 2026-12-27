@@ -20,18 +20,32 @@ enum PaymentSchedule {
         asOf today: Date,
         calendar: Calendar = .billing
     ) -> Date {
+        upcomingPaymentDates(registered: registered, cycle: cycle, asOf: today, count: 1, calendar: calendar).first
+            ?? calendar.startOfDay(for: registered)
+    }
+
+    /// `today` 以降の支払日を、近い順に `count` 回分返す。数え方は `nextPaymentDate` と同じ。
+    static func upcomingPaymentDates(
+        registered: Date,
+        cycle: BillingCycle,
+        asOf today: Date,
+        count: Int,
+        calendar: Calendar = .billing
+    ) -> [Date] {
         let start = calendar.startOfDay(for: registered)
         let today = calendar.startOfDay(for: today)
-        guard start < today else { return start }
-
         let interval = cycle.interval
         let elapsed = calendar.dateComponents([interval.component], from: start, to: today)
-        var count = (elapsed.value(for: interval.component) ?? 0) / interval.count
-        while let date = calendar.date(byAdding: interval.component, value: count * interval.count, to: start) {
-            if date >= today { return date }
-            count += 1
+        var step = max(0, (elapsed.value(for: interval.component) ?? 0) / interval.count)
+
+        var dates: [Date] = []
+        while dates.count < count,
+            let date = calendar.date(byAdding: interval.component, value: step * interval.count, to: start)
+        {
+            if date >= today { dates.append(date) }
+            step += 1
         }
-        return start
+        return dates
     }
 
     /// 契約中のものを、次回支払日が近い順に返す。解約済みは入れない。同じ日なら名前順、名前も同じなら登録順。

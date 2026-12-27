@@ -16,6 +16,8 @@ enum PreviewData {
                 name: "お花の定期便", amount: 3_000, billingCycle: .quarterly, registeredPaymentDate: .now + 30 * day),
             Subscription(
                 name: "音楽サービス", amount: 1_080, registeredPaymentDate: .now + 6 * day, trialEndDate: .now + 5 * day),
+            Subscription(
+                name: "英会話", amount: 6_480, registeredPaymentDate: .now - 60 * day, canceledDate: .now - 20 * day),
             Subscription(name: "クラウド保存", amount: 13_000, billingCycle: .yearly, registeredPaymentDate: .now + 90 * day),
         ].forEach(container.mainContext.insert)
         return container

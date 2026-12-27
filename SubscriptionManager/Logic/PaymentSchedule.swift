@@ -34,13 +34,13 @@ enum PaymentSchedule {
         return start
     }
 
-    /// 次回支払日が近い順。同じ日なら名前順、名前も同じなら登録順。
+    /// 契約中のものを、次回支払日が近い順に返す。解約済みは入れない。同じ日なら名前順、名前も同じなら登録順。
     static func sorted(
         _ subscriptions: [Subscription],
         asOf today: Date,
         calendar: Calendar = .billing
     ) -> [Subscription] {
-        subscriptions
+        Cancellation.active(subscriptions, asOf: today, calendar: calendar)
             .map { (subscription: $0, date: $0.nextPaymentDate(asOf: today, calendar: calendar)) }
             .sorted { lhs, rhs in
                 if lhs.date != rhs.date { return lhs.date < rhs.date }

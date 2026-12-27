@@ -166,4 +166,27 @@ struct SubscriptionDraftTests {
         #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 1, 31))
         #expect(subscription.trialEndDate == nil)
     }
+
+    // MARK: - 解約
+
+    @Test func cancellationIsSavedAndCleared() {
+        let subscription = TestSupport.subscription(date: TestSupport.date(2026, 1, 31))
+        let today = TestSupport.date(2026, 2, 10, hour: 15)
+        var draft = SubscriptionDraft(subscription, today: today, calendar: calendar, locale: locale)
+        #expect(!draft.hasCanceledDate)
+        draft.hasCanceledDate = true
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.canceledDate == TestSupport.date(2026, 2, 10))
+        #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 1, 31))
+
+        draft = SubscriptionDraft(subscription, today: today, calendar: calendar, locale: locale)
+        #expect(draft.hasCanceledDate)
+        draft.name = "新しい名前"
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.canceledDate == TestSupport.date(2026, 2, 10))
+
+        draft.hasCanceledDate = false
+        draft.apply(to: subscription, calendar: calendar, locale: locale)
+        #expect(subscription.canceledDate == nil)
+    }
 }

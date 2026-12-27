@@ -13,6 +13,11 @@ struct SubscriptionDraft {
     /// 無料期間の終了日。`hasTrial` が `false` の間は使わない。変えるときは `setTrialEndDate` を使う。
     private(set) var trialEndDate: Date
 
+    /// 解約日を入れるか。
+    var hasCanceledDate = false
+    /// 解約日。`hasCanceledDate` が `false` の間は使わない。
+    var canceledDate: Date
+
     /// 無料期間に合わせて動かす前の支払日。無料期間を取り消したときに戻す。
     private var paymentDateBeforeTrial: Date?
 
@@ -23,6 +28,7 @@ struct SubscriptionDraft {
     init(today: Date, calendar: Calendar = .billing) {
         paymentDate = today
         trialEndDate = Self.defaultTrialEndDate(today: today, calendar: calendar)
+        canceledDate = today
     }
 
     /// 既存の契約の編集。支払日には、登録した日ではなく次回支払日を出す。
@@ -34,6 +40,8 @@ struct SubscriptionDraft {
         paymentDate = subscription.nextPaymentDate(asOf: today, calendar: calendar)
         hasTrial = subscription.trialEndDate != nil
         trialEndDate = subscription.trialEndDate ?? Self.defaultTrialEndDate(today: today, calendar: calendar)
+        hasCanceledDate = subscription.canceledDate != nil
+        canceledDate = subscription.canceledDate ?? today
         initialSchedule = (billingCycle, paymentDate)
     }
 
@@ -88,6 +96,11 @@ struct SubscriptionDraft {
         hasTrial ? calendar.startOfDay(for: trialEndDate) : nil
     }
 
+    /// 保存する解約日。解約していなければ `nil`。
+    private func savedCanceledDate(calendar: Calendar) -> Date? {
+        hasCanceledDate ? calendar.startOfDay(for: canceledDate) : nil
+    }
+
     var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -111,7 +124,8 @@ struct SubscriptionDraft {
             currencyCode: currencyCode,
             billingCycle: billingCycle,
             registeredPaymentDate: calendar.startOfDay(for: paymentDate),
-            trialEndDate: savedTrialEndDate(calendar: calendar)
+            trialEndDate: savedTrialEndDate(calendar: calendar),
+            canceledDate: savedCanceledDate(calendar: calendar)
         )
     }
 
@@ -123,6 +137,7 @@ struct SubscriptionDraft {
         subscription.currencyCode = currencyCode
         subscription.billingCycle = billingCycle
         subscription.trialEndDate = savedTrialEndDate(calendar: calendar)
+        subscription.canceledDate = savedCanceledDate(calendar: calendar)
 
         // 名前や金額だけの編集で起点を2月28日などに置き換えると、31日払いに戻れなくなる。
         let isScheduleUnchanged =

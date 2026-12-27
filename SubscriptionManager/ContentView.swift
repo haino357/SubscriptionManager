@@ -52,28 +52,39 @@ struct ContentView: View {
                 Button("サブスクを追加") { editorTarget = .new }
             }
         } else {
-            let sorted = PaymentSchedule.sorted(subscriptions, asOf: today)
+            let active = PaymentSchedule.sorted(subscriptions, asOf: today)
+            let canceled = Cancellation.canceled(subscriptions, asOf: today)
             List {
-                Section {
-                    ForEach(CostSummary.totals(of: subscriptions, asOf: today)) { total in
-                        CurrencyTotalRow(total: total)
-                    }
-                } header: {
-                    Text("合計")
-                } footer: {
-                    if subscriptions.contains(where: { $0.trialRemainingDays(asOf: today) != nil }) {
-                        Text("無料期間中の契約は、合計に含めていません。")
-                    }
+                if active.isEmpty {
+                    Text("契約中のサブスクはありません。")
+                        .foregroundStyle(.secondary)
+                } else {
+                    activeSections(active)
                 }
-                Section("次回支払日が近い順") {
-                    ForEach(sorted) { subscription in
-                        row(for: subscription)
-                    }
-                    .onDelete { offsets in
-                        delete(offsets.map { sorted[$0] })
+                if !canceled.isEmpty {
+                    Section("解約済み") {
+                        ForEach(canceled) { row(for: $0) }
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func activeSections(_ active: [Subscription]) -> some View {
+        Section {
+            ForEach(CostSummary.totals(of: active, asOf: today)) { total in
+                CurrencyTotalRow(total: total)
+            }
+        } header: {
+            Text("合計")
+        } footer: {
+            if active.contains(where: { $0.trialRemainingDays(asOf: today) != nil }) {
+                Text("無料期間中の契約は、合計に含めていません。")
+            }
+        }
+        Section("次回支払日が近い順") {
+            ForEach(active) { row(for: $0) }
         }
     }
 
@@ -88,14 +99,45 @@ struct ContentView: View {
             Button("編集", systemImage: "pencil") {
                 editorTarget = .edit(subscription)
             }
-            Button("削除", systemImage: "trash", role: .destructive) {
-                delete([subscription])
+            cancellationButton(for: subscription)
+            deleteButton(for: subscription)
+        }
+        .swipeActions(edge: .leading) {
+            cancellationButton(for: subscription)
+                .tint(.indigo)
+        }
+        .swipeActions(edge: .trailing) {
+            deleteButton(for: subscription)
+        }
+    }
+
+    /// 解約と、その取り消し。どちらもすぐ元に戻せるので、確認は出さない。
+    @ViewBuilder
+    private func cancellationButton(for subscription: Subscription) -> some View {
+        if subscription.canceledDate == nil {
+            Button("解約済みにする", systemImage: "archivebox") {
+                subscription.canceledDate = Calendar.billing.startOfDay(for: today)
+                save()
+            }
+        } else {
+            Button(
+                subscription.isCanceled(asOf: today) ? "契約中に戻す" : "解約予定を取り消す",
+                systemImage: "arrow.uturn.backward"
+            ) {
+                subscription.canceledDate = nil
+                save()
             }
         }
     }
 
-    private func delete(_ targets: [Subscription]) {
-        targets.forEach(modelContext.delete)
+    private func deleteButton(for subscription: Subscription) -> some View {
+        Button("削除", systemImage: "trash", role: .destructive) {
+            modelContext.delete(subscription)
+            save()
+        }
+    }
+
+    private func save() {
         do {
             try modelContext.save()
         } catch {

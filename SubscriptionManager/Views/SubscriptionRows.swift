@@ -17,7 +17,7 @@ struct CurrencyTotalRow: View {
     }
 }
 
-/// 一覧に出す1件の契約。
+/// 一覧に出す1件の契約。解約済みなら、支払日の代わりに解約日を出す。
 struct SubscriptionRow: View {
     let subscription: Subscription
     let today: Date
@@ -26,7 +26,7 @@ struct SubscriptionRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(subscription.name)
-                if let remainingDays = subscription.trialRemainingDays(asOf: today) {
+                if !isCanceled, let remainingDays = subscription.trialRemainingDays(asOf: today) {
                     // Label を使うと、行の区切り線が文字の位置に合わせてずれる。
                     HStack(spacing: 4) {
                         Image(systemName: "gift")
@@ -35,9 +35,16 @@ struct SubscriptionRow: View {
                     }
                     .font(.subheadline.weight(.semibold))
                 }
-                Text(nextPaymentDate, format: .dateTime.year().month().day().weekday())
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Group {
+                    if let upcomingPaymentDate = subscription.upcomingPaymentDate(asOf: today) {
+                        Text(upcomingPaymentDate, format: Self.dateFormat)
+                    }
+                    if let canceledDate = subscription.canceledDate {
+                        Text("\(isCanceled ? "解約日" : "解約予定日"): \(canceledDate.formatted(Self.dateFormat))")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
             Spacer()
             Text(
@@ -48,12 +55,15 @@ struct SubscriptionRow: View {
                 )
             )
             .monospacedDigit()
+            .foregroundStyle(isCanceled ? .secondary : .primary)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var nextPaymentDate: Date {
-        subscription.nextPaymentDate(asOf: today)
+    private static let dateFormat = Date.FormatStyle.dateTime.year().month().day().weekday()
+
+    private var isCanceled: Bool {
+        subscription.isCanceled(asOf: today)
     }
 }

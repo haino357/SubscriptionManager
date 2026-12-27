@@ -66,6 +66,18 @@ struct SubscriptionEditor: View {
                         Text("過ぎた日付は、請求周期に合わせて次の支払日に進めて表示します。")
                     }
                 }
+                if subscription != nil {
+                    Section {
+                        Toggle("解約", isOn: $draft.hasCanceledDate)
+                        if draft.hasCanceledDate {
+                            DatePicker("解約日", selection: $draft.canceledDate, displayedComponents: .date)
+                        }
+                    } footer: {
+                        if draft.hasCanceledDate {
+                            Text("解約日からは、合計と支払予定に含めません。未来の日付なら、前日までは契約中として扱います。")
+                        }
+                    }
+                }
             }
             .formStyle(.grouped)
             .navigationTitle(subscription == nil ? "サブスクを追加" : "サブスクを編集")
@@ -84,7 +96,7 @@ struct SubscriptionEditor: View {
         }
         .saveErrorAlert(message: $saveErrorMessage)
         #if os(macOS)
-        .frame(minWidth: 420, minHeight: 440)
+        .frame(minWidth: 420, minHeight: 500)
         #endif
     }
 

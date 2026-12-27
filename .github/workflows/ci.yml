@@ -1,10 +1,19 @@
 name: CI
 
+# 文書などビルドに関わらないファイルだけの変更では実行しない。
+# xcode-27 のマシンは割り当てに10分以上かかることがあり、待つ回数を減らすため
 on:
   push:
     branches: [main]
+    paths-ignore: &not-built
+      - "**.md"
+      - "docs/**"
+      - ".claude/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/CODEOWNERS"
   pull_request:
     branches: [main]
+    paths-ignore: *not-built
 
 permissions:
   contents: read
@@ -17,7 +26,8 @@ concurrency:
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 30
+    # ふだんは2〜3分で終わる。止まったときに長く待たないようにする（割り当て待ちは含まない）
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7

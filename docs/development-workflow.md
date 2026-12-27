@@ -4,7 +4,7 @@
 
 ## CI（`.github/workflows/ci.yml`）
 
-`main` への PR と push のたびに実行する。
+`main` への PR と push のたびに実行する。文書など、ビルドに関わらないファイルだけの変更では実行しない（PR に CI の結果が出ない）。
 
 | 確認 | コマンド |
 |---|---|
@@ -15,6 +15,8 @@
 
 - **Xcode のバージョン**は `.xcode-version` から読み、手元と CI でそろえる。整形の結果も Xcode のバージョンで変わるため。上げるときは、[`xcode-27` の一覧](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)にあるバージョンを書く
 - **iOS のテストは CI で実行しない**。公開リポジトリの `xcode-27` では、起動したシミュレータが重いまま戻らず、テストが止まることがある（[runner-images#15553](https://github.com/actions/runner-images/issues/15553)）。テストの対象は iOS・macOS で共通のコードなので、macOS のテストと iOS のビルドで代える。iOS だけの処理を変えたときは、手元で `make test-ios` を実行する
+- **マシンの割り当て待ち**: 処理は約2分で終わるが、`xcode-27` のマシンの割り当てに10分以上かかることがある（2026-12-23 までの12回のうち、5分以上待ったのが5回。うち2回は15分で打ち切られて失敗）。`macos-26` には Xcode 27 がないので移せない。待つ回数を減らすため、ジョブは分けずに1つにまとめている
+- **自動のやり直し**（`.github/workflows/ci-retry.yml`）: マシンが割り当てられず、何も実行されないまま失敗したときだけ、CI をやり直す。テストやビルドの失敗はやり直さない
 - **Release ビルド**は、Debug でだけ通るコードを見つけるために入れている
 
 ## Makefile

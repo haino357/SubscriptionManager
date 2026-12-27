@@ -33,8 +33,9 @@ test: ## macOS でテスト（個別: make test TARGET=PaymentScheduleTests）
 test-ios: ## iOS シミュレータでテスト（端末指定: make test-ios SIMULATOR='iPhone 17 Pro'）
 	$(XCODEBUILD) test -destination 'platform=iOS Simulator,name=$(SIMULATOR)' $(ONLY_TESTING)
 
+# Intel Mac のシミュレータ用は作らない（ビルドの時間が約半分になる）
 build-ios: ## iOS のビルドが通るかの確認（シミュレータは起動しない）
-	$(XCODEBUILD) build -destination 'generic/platform=iOS Simulator'
+	$(XCODEBUILD) build -destination 'generic/platform=iOS Simulator' ARCHS=arm64
 
 build-release: ## macOS の Release ビルドが通るかの確認
 	$(XCODEBUILD) build -configuration Release -destination 'platform=macOS'

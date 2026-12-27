@@ -23,6 +23,7 @@ enum TestSupport {
         cycle: BillingCycle = .monthly,
         date: Date = date(2026, 1, 1),
         trialEndDate: Date? = nil,
+        canceledDate: Date? = nil,
         createdAt: Date = date(2026, 1, 1)
     ) -> Subscription {
         Subscription(
@@ -32,6 +33,7 @@ enum TestSupport {
             billingCycle: cycle,
             registeredPaymentDate: date,
             trialEndDate: trialEndDate,
+            canceledDate: canceledDate,
             createdAt: createdAt
         )
     }

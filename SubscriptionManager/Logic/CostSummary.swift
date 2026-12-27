@@ -36,7 +36,7 @@ enum CostSummary {
 
     /// 通貨別の合計。円換算はしない。`Currency` の並び順で返す。
     ///
-    /// 無料期間中の契約は、まだ払っていないので0として数える。
+    /// 解約済みの契約は入れない。無料期間中の契約は、まだ払っていないので0として数える。
     /// その通貨の契約が無料期間中のものだけでも、合計が0だと分かるように行は残す。
     static func totals(
         of subscriptions: [Subscription],
@@ -44,7 +44,7 @@ enum CostSummary {
         calendar: Calendar = .billing
     ) -> [CurrencyTotal] {
         var yearlyByCode: [String: Decimal] = [:]
-        for subscription in subscriptions {
+        for subscription in Cancellation.active(subscriptions, asOf: today, calendar: calendar) {
             let isInTrial = subscription.trialRemainingDays(asOf: today, calendar: calendar) != nil
             yearlyByCode[subscription.currencyCode, default: 0] +=
                 isInTrial ? 0 : yearlyAmount(subscription.amount, cycle: subscription.billingCycle)

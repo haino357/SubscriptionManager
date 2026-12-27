@@ -28,7 +28,8 @@ struct PersistenceTests {
                     currency: .usd,
                     cycle: .yearly,
                     date: TestSupport.date(2026, 1, 31),
-                    trialEndDate: TestSupport.date(2026, 1, 30)
+                    trialEndDate: TestSupport.date(2026, 1, 30),
+                    canceledDate: TestSupport.date(2026, 5, 1)
                 )
             )
             try container.mainContext.save()
@@ -44,5 +45,6 @@ struct PersistenceTests {
         #expect(subscription.billingCycle == .yearly)
         #expect(subscription.registeredPaymentDate == TestSupport.date(2026, 1, 31))
         #expect(subscription.trialEndDate == TestSupport.date(2026, 1, 30))
+        #expect(subscription.canceledDate == TestSupport.date(2026, 5, 1))
     }
 }
